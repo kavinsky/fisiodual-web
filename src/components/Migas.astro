@@ -1,0 +1,23 @@
+---
+// Migas de pan visibles + BreadcrumbList. Recibe la lista sin «Inicio».
+interface Props { items: { label: string; href: string }[] }
+const items = [{ label: 'Inicio', href: '/' }, ...Astro.props.items];
+const ld = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: items.map((it, i) => ({
+    '@type': 'ListItem', position: i + 1, name: it.label, item: new URL(it.href, Astro.site).href,
+  })),
+};
+---
+<nav aria-label="Migas de pan" class="mb-6 text-sm text-slate-500">
+  <ol class="flex flex-wrap gap-1">
+    {items.map((it, i) => (
+      <li>
+        {i > 0 && <span aria-hidden="true" class="mx-1">›</span>}
+        {i < items.length - 1 ? <a href={it.href}>{it.label}</a> : <span aria-current="page">{it.label}</span>}
+      </li>
+    ))}
+  </ol>
+</nav>
+<script type="application/ld+json" set:html={JSON.stringify(ld)} />

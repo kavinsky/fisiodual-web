@@ -1,0 +1,146 @@
+---
+// Una sola ruta para todo el contenido: el id de la entrada es la URL de WordPress.
+import { getCollection, getEntries, getEntry, render, type CollectionEntry } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import Migas from '../components/Migas.astro';
+import { CLINICA, telUrl, whatsappUrl } from '../consts';
+
+type Pagina = CollectionEntry<'paginas'>;
+type Post = CollectionEntry<'blog'>;
+type Props =
+  | { kind: 'pagina'; entry: Pagina }
+  | { kind: 'post'; entry: Post }
+  | { kind: 'categoria'; categoria: string; posts: Post[] };
+
+const fecha = (d: Date) => d.toLocaleDateString('es-ES', { day: 'numeric', month: 'long', year: 'numeric' });
+const categoriaDe = (p: Post) => p.id.split('/')[0];
+const titulo = (s: string) => s.charAt(0).toUpperCase() + s.slice(1).replace(/-/g, ' ');
+
+export async function getStaticPaths() {
+  // getStaticPaths se ejecuta aislado: no puede usar helpers del frontmatter.
+  const categoriaDe = (p: Post) => p.id.split('/')[0];
+  const paginas = await getCollection('paginas');
+  const posts = (await getCollection('blog', (p) => !p.data.draft))
+    .sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
+  const ids = new Set(paginas.map((p) => p.id));
+  const categorias = [...new Set(posts.map(categoriaDe))].filter((c) => !ids.has(c));
+  return [
+    ...paginas.map((entry) => ({ params: { slug: entry.id }, props: { kind: 'pagina', entry } })),
+    ...posts.map((entry) => ({ params: { slug: entry.id }, props: { kind: 'post', entry } })),
+    ...categorias.map((categoria) => ({
+      params: { slug: categoria },
+      props: { kind: 'categoria', categoria, posts: posts.filter((p) => categoriaDe(p) === categoria) },
+    })),
+  ];
+}
+
+const props = Astro.props;
+const paginas = await getCollection('paginas');
+const todos = await getCollection('blog', (p) => !p.data.draft);
+
+// Migas: cada segmento de la URL, con el título de su página si existe.
+const segs = Astro.url.pathname.split('/').filter(Boolean);
+const migas = segs.map((_, i) => {
+  const id = segs.slice(0, i + 1).join('/');
+  const p = paginas.find((x) => x.id === id);
+  return { href: `/${id}/`, label: p?.data.migas ?? p?.data.h1 ?? titulo(segs[i]) };
+});
+if (props.kind !== 'categoria') migas[migas.length - 1].label = props.entry.data.migas ?? props.entry.data.h1 ?? props.entry.data.title;
+
+const Content = props.kind !== 'categoria' ? (await render(props.entry)).Content : null;
+let relacionadas: Pagina[] = [], articulos: Post[] = [], autor, ld: object[] = [];
+if (props.kind !== 'categoria') {
+  const { entry } = props;
+  relacionadas = await getEntries(entry.data.relacionadas);
+  articulos = todos.filter((p) => p.id !== entry.id && (
+    p.data.relacionadas.some((r) => r.id === entry.id || entry.data.relacionadas.some((x) => x.id === r.id))
+  )).slice(0, 4);
+}
+if (props.kind === 'post') {
+  const { data } = props.entry;
+  autor = await getEntry(data.autor);
+  ld.push({
+    '@context': 'https://schema.org',
+    '@type': 'Article',
+    headline: data.h1 ?? data.title,
+    description: data.description,
+    datePublished: data.pubDate.toISOString(),
+    dateModified: (data.updatedDate ?? data.pubDate).toISOString(),
+    inLanguage: 'es',
+    mainEntityOfPage: new URL(Astro.url.pathname, Astro.site).href,
+    author: { '@type': 'Person', name: autor!.data.nombre, jobTitle: autor!.data.cargo },
+    publisher: { '@id': `${CLINICA.url}/#clinica` },
+  });
+}
+if (props.kind === 'pagina' && props.entry.data.tipo === 'patologia') {
+  const { data } = props.entry;
+  ld.push({
+    '@context': 'https://schema.org',
+    '@type': 'MedicalWebPage',
+    name: data.title,
+    description: data.description,
+    about: { '@type': 'MedicalCondition', name: data.h1 ?? data.title },
+  });
+}
+
+const meta = props.kind === 'categoria'
+  ? { title: `${titulo(props.categoria)}: artículos de fisioterapia en Madrid`, description: `Artículos de ${titulo(props.categoria).toLowerCase()} del equipo de FisioDual, clínica de fisioterapia y osteopatía en Madrid.`, noindex: false, image: undefined }
+  : props.entry.data;
+---
+<Base title={meta.title} description={meta.description} image={meta.image} noindex={meta.noindex}
+  ogType={props.kind === 'post' ? 'article' : 'website'} jsonLd={ld}>
+  <Migas items={migas} />
+
+  {props.kind === 'categoria' ? (
+    <>
+      <h1 class="mb-8 text-3xl font-bold text-morado md:text-4xl">{titulo(props.categoria)}</h1>
+      <ul class="grid gap-6 md:grid-cols-2">
+        {props.posts.map((p) => (
+          <li class="rounded-xl border border-slate-200 p-5">
+            <a href={`/${p.id}/`} class="text-lg font-semibold">{p.data.h1 ?? p.data.title}</a>
+            <p class="mt-2 text-slate-600">{p.data.description}</p>
+            <time datetime={p.data.pubDate.toISOString()} class="mt-2 block text-sm text-slate-500">{fecha(p.data.pubDate)}</time>
+          </li>
+        ))}
+      </ul>
+    </>
+  ) : (
+    <article class="prose prose-slate max-w-3xl prose-headings:text-morado prose-a:text-turquesa-texto">
+      <h1>{props.entry.data.h1 ?? props.entry.data.title}</h1>
+      {props.kind === 'post' && (
+        <p class="text-sm text-slate-500">
+          Por {autor!.data.nombre} · Publicado el <time datetime={props.entry.data.pubDate.toISOString()}>{fecha(props.entry.data.pubDate)}</time>
+          {props.entry.data.updatedDate && <> · Revisado el <time datetime={props.entry.data.updatedDate.toISOString()}>{fecha(props.entry.data.updatedDate)}</time></>}
+        </p>
+      )}
+      {Content && <Content />}
+    </article>
+  )}
+
+  {relacionadas.length > 0 && (
+    <section class="mt-12 max-w-3xl">
+      <h2 class="mb-3 text-xl font-bold text-morado">Te puede interesar</h2>
+      <ul class="flex flex-wrap gap-2">
+        {relacionadas.map((r) => <li><a href={`/${r.id}/`} class="inline-block rounded-full border border-turquesa px-3 py-1 text-sm no-underline">{r.data.migas ?? r.data.h1 ?? r.data.title}</a></li>)}
+      </ul>
+    </section>
+  )}
+
+  {articulos.length > 0 && (
+    <section class="mt-10 max-w-3xl">
+      <h2 class="mb-3 text-xl font-bold text-morado">Artículos relacionados</h2>
+      <ul class="list-disc pl-5">
+        {articulos.map((p) => <li><a href={`/${p.id}/`}>{p.data.h1 ?? p.data.title}</a></li>)}
+      </ul>
+    </section>
+  )}
+
+  <aside class="mt-12 max-w-3xl rounded-2xl bg-morado/5 p-6">
+    <p class="text-lg font-semibold text-morado">¿Quieres que te valoremos?</p>
+    <p class="mt-1 text-slate-600">Escríbenos por WhatsApp y te damos cita. Si lo prefieres, llámanos.</p>
+    <div class="mt-4 flex flex-wrap gap-3">
+      <a href={whatsappUrl()} data-evento="whatsapp_contenido" class="rounded-full bg-whatsapp px-5 py-2 font-semibold text-white no-underline">Pedir cita por WhatsApp</a>
+      <a href={telUrl} data-evento="llamar_contenido" class="rounded-full border border-morado px-5 py-2 font-semibold text-morado no-underline">Llamar al {CLINICA.telefonoVisible}</a>
+    </div>
+  </aside>
+</Base>

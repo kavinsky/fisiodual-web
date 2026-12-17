@@ -1,0 +1,17 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/source-sans-3';
+@plugin '@tailwindcss/typography';
+
+@theme {
+  --font-sans: 'Source Sans 3 Variable', ui-sans-serif, system-ui, sans-serif;
+  /* Paleta medida en la web actual */
+  --color-morado: #4e3c98;
+  --color-morado-oscuro: #3a2c74;
+  --color-turquesa: #00a0bc; /* decorativo: no llega a 4,5:1 sobre blanco */
+  --color-turquesa-texto: #00809a; /* botones y enlaces */
+  --color-whatsapp: #0e7a3f;
+}
+
+@layer base {
+  a { @apply text-turquesa-texto; }
+}

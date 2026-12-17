@@ -1,0 +1,130 @@
+---
+import '../styles/global.css';
+import { CLINICA, MENU, telUrl, whatsappUrl } from '../consts';
+
+interface Props {
+  title: string;
+  description: string;
+  image?: string;
+  noindex?: boolean;
+  ogType?: 'website' | 'article';
+  jsonLd?: object[];
+}
+
+const { title, description, image = '/og-default.jpg', noindex = false, ogType = 'website', jsonLd = [] } = Astro.props;
+const canonical = new URL(Astro.url.pathname, Astro.site);
+const ogImage = new URL(image, Astro.site);
+const fullTitle = title.includes('FisioDual') ? title : `${title} | FisioDual`;
+
+const { direccion: d, horario: h } = CLINICA;
+const clinicaLd = {
+  '@context': 'https://schema.org',
+  '@type': ['MedicalClinic', 'Physiotherapy'],
+  '@id': `${CLINICA.url}/#clinica`,
+  name: CLINICA.nombre,
+  description: CLINICA.descripcion,
+  url: `${CLINICA.url}/`,
+  telephone: CLINICA.telefono,
+  image: ogImage.href,
+  address: {
+    '@type': 'PostalAddress',
+    streetAddress: d.calle,
+    postalCode: d.cp,
+    addressLocality: d.ciudad,
+    addressRegion: d.region,
+    addressCountry: d.pais,
+  },
+  openingHoursSpecification: {
+    '@type': 'OpeningHoursSpecification',
+    dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'],
+    opens: h.abre,
+    closes: h.cierra,
+  },
+  medicalSpecialty: 'Physiotherapy',
+  // Sin aggregateRating: Google no admite reseñas propias en LocalBusiness y las de Google ya salen en la ficha.
+};
+const path = Astro.url.pathname;
+---
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    {noindex && <meta name="robots" content="noindex, follow" />}
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+    <meta property="og:type" content={ogType} />
+    <meta property="og:locale" content="es_ES" />
+    <meta property="og:site_name" content="FisioDual" />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImage} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script type="application/ld+json" set:html={JSON.stringify([clinicaLd, ...jsonLd])} />
+  </head>
+  <body class="flex min-h-screen flex-col bg-white font-sans text-slate-800 antialiased">
+    <a href="#contenido" class="sr-only focus:not-sr-only focus:absolute focus:p-3">Saltar al contenido</a>
+
+    <header class="sticky top-0 z-30 border-b border-slate-200 bg-white/95 backdrop-blur">
+      <div class="mx-auto flex max-w-6xl items-center gap-6 px-4 py-3">
+        <a href="/" class="text-2xl font-bold text-morado no-underline" aria-label="FisioDual, inicio">
+          Fisio<span class="text-turquesa">Dual</span>
+        </a>
+        <nav aria-label="Principal" class="ml-auto hidden lg:block">
+          <ul class="flex gap-5 text-[15px] font-semibold">
+            {MENU.map((m) => (
+              <li>
+                <a href={m.href} class:list={['text-slate-700 no-underline hover:text-morado', { 'text-morado': path.startsWith(m.href) }]}
+                  aria-current={path === m.href ? 'page' : undefined}>{m.label}</a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+        <a href={whatsappUrl()} data-evento="whatsapp_cabecera"
+          class="ml-auto rounded-full bg-morado px-4 py-2 text-sm font-semibold text-white no-underline hover:bg-morado-oscuro lg:ml-0">
+          Pedir cita
+        </a>
+      </div>
+      <details class="border-t border-slate-100 lg:hidden">
+        <summary class="mx-auto max-w-6xl cursor-pointer px-4 py-2 text-sm font-semibold text-slate-700">Menú</summary>
+        <ul class="mx-auto max-w-6xl px-4 pb-3">
+          {MENU.map((m) => <li><a href={m.href} class="block py-2 text-slate-700 no-underline">{m.label}</a></li>)}
+        </ul>
+      </details>
+    </header>
+
+    <main id="contenido" class="mx-auto w-full max-w-6xl flex-1 px-4 py-8">
+      <slot />
+    </main>
+
+    <footer class="bg-morado pb-24 text-sm text-white/90 lg:pb-0">
+      <div class="mx-auto grid max-w-6xl gap-6 px-4 py-10 md:grid-cols-3">
+        <div>
+          <p class="text-lg font-bold text-white">FisioDual</p>
+          <p>Clínica de fisioterapia y osteopatía en Madrid. Inscrita en el Colegio Profesional de Fisioterapeutas de la Comunidad de Madrid.</p>
+        </div>
+        <address class="not-italic">
+          {d.calle} · {d.cp} {d.ciudad}<br />
+          {CLINICA.transporte}<br />
+          {h.dias} de {h.abre} a {h.cierra}
+        </address>
+        <div class="flex flex-col gap-2">
+          <a href={whatsappUrl()} data-evento="whatsapp_pie" class="font-semibold text-white">WhatsApp</a>
+          <a href={telUrl} data-evento="llamar_pie" class="text-white">Tel. {CLINICA.telefonoVisible}</a>
+          <a href="/politica-de-privacidad/" class="text-white/80">Política de privacidad</a>
+          <a href="/politica-de-cookies/" class="text-white/80">Política de cookies</a>
+        </div>
+      </div>
+    </footer>
+
+    <!-- Barra fija en móvil: WhatsApp primero, llamar como secundario -->
+    <nav aria-label="Contacto rápido" class="fixed inset-x-0 bottom-0 z-40 grid grid-cols-2 border-t border-slate-200 bg-white lg:hidden">
+      <a href={telUrl} data-evento="llamar_barra" class="py-3 text-center font-semibold text-morado no-underline">Llamar</a>
+      <a href={whatsappUrl()} data-evento="whatsapp_barra" class="bg-whatsapp py-3 text-center font-semibold text-white no-underline">WhatsApp</a>
+    </nav>
+  </body>
+</html>

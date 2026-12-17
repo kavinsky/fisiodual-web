@@ -1,0 +1,38 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import { CLINICA, telUrl, whatsappUrl } from '../consts';
+
+const ultimos = (await getCollection('blog', (p) => !p.data.draft))
+  .sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf())
+  .slice(0, 3);
+---
+<Base title="FisioDual | Clínica de fisioterapia y osteopatía en Madrid"
+  description="Clínica de fisioterapia y osteopatía en Arturo Soria, Madrid. Fisioterapia, osteopatía, punción seca, suelo pélvico y pilates. Pide cita por WhatsApp.">
+  <section class="grid items-center gap-8 py-8 md:grid-cols-2 md:py-16">
+    <div>
+      <h1 class="text-4xl font-bold leading-tight text-morado md:text-5xl">Clínica de fisioterapia y osteopatía en Madrid</h1>
+      <p class="mt-4 text-lg text-slate-600">{CLINICA.direccion.calle}, junto a Arturo Soria y Pinar del Rey. {CLINICA.horario.dias} de {CLINICA.horario.abre} a {CLINICA.horario.cierra}.</p>
+      <div class="mt-6 flex flex-wrap gap-3">
+        <a href={whatsappUrl()} data-evento="whatsapp_portada" class="rounded-full bg-whatsapp px-6 py-3 font-semibold text-white no-underline">Pedir cita por WhatsApp</a>
+        <a href={telUrl} data-evento="llamar_portada" class="rounded-full border border-morado px-6 py-3 font-semibold text-morado no-underline">{CLINICA.telefonoVisible}</a>
+      </div>
+    </div>
+    <!-- TODO: foto de la clínica (astro:assets <Image>, con width/height) -->
+    <div class="aspect-[4/3] rounded-2xl bg-gradient-to-br from-morado to-turquesa" aria-hidden="true"></div>
+  </section>
+
+  {ultimos.length > 0 && (
+    <section class="py-8">
+      <h2 class="mb-4 text-2xl font-bold text-morado">Del blog</h2>
+      <ul class="grid gap-6 md:grid-cols-3">
+        {ultimos.map((p) => (
+          <li class="rounded-xl border border-slate-200 p-5">
+            <a href={`/${p.id}/`} class="font-semibold">{p.data.h1 ?? p.data.title}</a>
+            <p class="mt-2 text-sm text-slate-600">{p.data.description}</p>
+          </li>
+        ))}
+      </ul>
+    </section>
+  )}
+</Base>
