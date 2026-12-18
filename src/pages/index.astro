@@ -1,38 +1,158 @@
 ---
-import { getCollection } from 'astro:content';
 import Base from '../layouts/Base.astro';
+import Icono from '../components/Icono.astro';
+import Tarjetas from '../components/Tarjetas.astro';
+import { getCollection } from 'astro:content';
 import { CLINICA, telUrl, whatsappUrl } from '../consts';
+import resenas from '../data/resenas.json';
 
-const ultimos = (await getCollection('blog', (p) => !p.data.draft))
+const ultimos = (await getCollection('blog', (p) => !p.data.draft && p.id.startsWith('noticias/')))
   .sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf())
   .slice(0, 3);
+
+// Los tres mensajes que rotaban en el slider de la portada de WordPress.
+const accesos = [
+  { href: '/disciplinas/fisioterapia-del-suelo-pelvico/', titulo: 'Fisioterapia del suelo pélvico', texto: 'Embarazo, posparto e incontinencia, con fisioterapeutas especializados en la esfera uroginecológica.', cta: 'Más información' },
+  { href: '/pilates/', titulo: 'Apúntate a nuestras clases de Pilates', texto: 'Grupos reducidos guiados por fisioterapeutas. Plazas disponibles.', cta: 'Ver Pilates' },
+  { href: '/especialidades/', titulo: 'Expertos en terapia manual', texto: 'Fisioterapia, osteopatía y terapia miofascial para dolor de espalda y cuello, lesiones deportivas y traumatológicas.', cta: 'Especialidades' },
+];
+
+const motivos = [
+  { t: 'Equipo multidisciplinar', d: 'Formamos un equipo de profesionales de muchos ámbitos sanitarios: fisioterapeutas, osteópatas, podólogos, preparadores físicos, monitores de Pilates…' },
+  { t: 'Preparación y experiencia', d: 'Preparación, experiencia, profesionalidad y seriedad son nuestras máximas.' },
+  { t: 'Salud en sentido amplio', d: 'Deseamos ofrecerte el concepto de salud en su máxima calidad y amplitud.' },
+  { t: 'Columna, deporte y traumatología', d: 'Somos especialistas en el tratamiento de patologías de columna, deportivas y traumatológicas.' },
+  { t: 'Atención personalizada', d: 'La readaptación total del paciente a su vida cotidiana se obtiene a través de una atención personalizada.' },
+];
+
+const colaboradores = [
+  { nombre: 'Vithas', href: 'https://www.vithas.es/', img: '/wp-content/uploads/2015/04/vithas.jpg', w: 200, h: 125 },
+  { nombre: 'CEP', href: 'https://www.cepolicia.org/', img: '/wp-content/uploads/2015/04/cep.jpg', w: 200, h: 125 },
+  { nombre: 'Educat', href: 'https://www.educatdah.com/', img: '/wp-content/uploads/2015/04/educ-at.jpg', w: 200, h: 125 },
+  { nombre: 'Jordan', href: undefined, img: '/wp-content/uploads/2015/04/LOGO-JORDAN-460x295.jpg', w: 460, h: 295 },
+  { nombre: 'Censo de centros 2026 del Colegio Profesional de Fisioterapeutas de Madrid', href: undefined, img: '/wp-content/uploads/2026/01/censo_centros_26-600x429.png', w: 600, h: 429 },
+];
 ---
-<Base title="FisioDual | Clínica de fisioterapia y osteopatía en Madrid"
-  description="Clínica de fisioterapia y osteopatía en Arturo Soria, Madrid. Fisioterapia, osteopatía, punción seca, suelo pélvico y pilates. Pide cita por WhatsApp.">
-  <section class="grid items-center gap-8 py-8 md:grid-cols-2 md:py-16">
-    <div>
-      <h1 class="text-4xl font-bold leading-tight text-morado md:text-5xl">Clínica de fisioterapia y osteopatía en Madrid</h1>
-      <p class="mt-4 text-lg text-slate-600">{CLINICA.direccion.calle}, junto a Arturo Soria y Pinar del Rey. {CLINICA.horario.dias} de {CLINICA.horario.abre} a {CLINICA.horario.cierra}.</p>
-      <div class="mt-6 flex flex-wrap gap-3">
-        <a href={whatsappUrl()} data-evento="whatsapp_portada" class="rounded-full bg-whatsapp px-6 py-3 font-semibold text-white no-underline">Pedir cita por WhatsApp</a>
-        <a href={telUrl} data-evento="llamar_portada" class="rounded-full border border-morado px-6 py-3 font-semibold text-morado no-underline">{CLINICA.telefonoVisible}</a>
+<Base title="FisioDual. Fisioterapia y osteopatía en Madrid"
+  description="Clínica de fisioterapia y osteopatía en Arturo Soria, Madrid. Terapia manual, suelo pélvico, punción seca y Pilates. Pide cita por WhatsApp o teléfono.">
+
+  <!-- Portada -->
+  <section class="relative isolate flex min-h-[460px] items-center overflow-hidden lg:min-h-[520px]">
+    <img src="/img/portada-1600.webp" srcset="/img/portada-800.webp 800w, /img/portada-1600.webp 1600w" sizes="100vw"
+      alt="" width="1600" height="1067" fetchpriority="high" class="absolute inset-0 -z-10 size-full object-cover object-[center_40%]" />
+    <div class="absolute inset-0 -z-10 bg-[#281e55]/60"></div>
+    <div class="contenedor py-14 text-white lg:py-16">
+      <p class="mb-3 text-[15px] font-bold tracking-[.12em] text-turquesa-claro uppercase">Expertos en terapia manual</p>
+      <h1 class="mb-4 max-w-[680px] text-4xl leading-tight font-bold lg:text-[52px] lg:leading-[1.1]">Fisioterapia y osteopatía en Arturo Soria, Madrid</h1>
+      <p class="mb-7 max-w-[600px] text-lg lg:text-xl">Un equipo de fisioterapeutas y osteópatas que valora tu caso y te propone un tratamiento a tu medida. Suelo pélvico, columna, deporte y Pilates.</p>
+      <div class="flex flex-wrap items-center gap-3.5">
+        <a href={whatsappUrl()} data-evento="whatsapp_portada" class="boton boton-whatsapp px-6 py-3.5 text-lg"><Icono nombre="whatsapp" />Pide cita por WhatsApp</a>
+        <a href={telUrl} data-evento="llamar_portada" class="boton bg-white px-6 py-3.5 text-lg text-morado hover:bg-fondo hover:text-morado">o llama al {CLINICA.telefonoVisible}</a>
+        <a href={CLINICA.mapa} class="text-white no-underline sm:ml-2"><strong>★★★★★ Excelente</strong> · 226 reseñas en Google</a>
       </div>
     </div>
-    <!-- TODO: foto de la clínica (astro:assets <Image>, con width/height) -->
-    <div class="aspect-[4/3] rounded-2xl bg-gradient-to-br from-morado to-turquesa" aria-hidden="true"></div>
   </section>
 
-  {ultimos.length > 0 && (
-    <section class="py-8">
-      <h2 class="mb-4 text-2xl font-bold text-morado">Del blog</h2>
-      <ul class="grid gap-6 md:grid-cols-3">
-        {ultimos.map((p) => (
-          <li class="rounded-xl border border-slate-200 p-5">
-            <a href={`/${p.id}/`} class="font-semibold">{p.data.h1 ?? p.data.title}</a>
-            <p class="mt-2 text-sm text-slate-600">{p.data.description}</p>
+  <!-- Tres accesos -->
+  <section class="contenedor relative lg:-mt-12">
+    <div class="grid gap-6 py-8 md:grid-cols-3 lg:py-0">
+      {accesos.map((a) => (
+        <a href={a.href} class="block rounded-lg bg-white p-6 text-slate-800 no-underline shadow-[0_6px_24px_rgba(40,30,85,.12)] hover:text-slate-800">
+          <span class="mb-1.5 block text-xl font-bold text-morado">{a.titulo}</span>
+          <span class="block">{a.texto}</span>
+          <span class="mt-3 block font-bold text-turquesa-texto">{a.cta} →</span>
+        </a>
+      ))}
+    </div>
+  </section>
+
+  <!-- Quiénes somos -->
+  <section class="contenedor grid items-center gap-10 py-14 md:grid-cols-2 lg:gap-14 lg:pt-20 lg:pb-18">
+    <img src="/img/equipo.webp" alt="Daniel Fernández Pastor y Jesús Gordillo Sanabria, fundadores de FisioDual, en la clínica" width="508" height="302" loading="lazy" class="aspect-[5/3] w-full rounded-lg object-cover" />
+    <div>
+      <h2 class="mb-4 text-3xl font-bold text-morado lg:text-[34px]">Quiénes somos</h2>
+      <p class="mb-3.5"><strong>FisioDual</strong> es una clínica formada por fisioterapeutas con amplia experiencia y formación que desea mejorar tu salud en su concepto más amplio de calidad.</p>
+      <p class="mb-6">Esto es posible porque contamos con un amplio equipo multidisciplinar, altamente cualificado y experimentado, encabezado por los dos creadores de dicho concepto: <strong>Daniel Fernández Pastor</strong> y <strong>Jesús Gordillo Sanabria</strong>. Clínica inscrita en el Colegio Profesional de Fisioterapeutas de la Comunidad de Madrid.</p>
+      <a href="/los-profesionales/" class="boton boton-borde px-5 py-2.5">Conoce a los especialistas</a>
+    </div>
+  </section>
+
+  <!-- Por qué elegirnos -->
+  <section class="bg-fondo">
+    <div class="contenedor py-14 lg:py-18">
+      <h2 class="mb-8 text-center text-3xl font-bold text-morado lg:text-[34px]">¿Por qué elegirnos?</h2>
+      <ul class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        {motivos.map((m) => (
+          <li class="rounded-lg bg-white p-6">
+            <svg class="size-8 text-turquesa" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg>
+            <p class="mt-2.5 mb-1.5 font-bold">{m.t}</p>
+            <p class="text-base">{m.d}</p>
           </li>
         ))}
       </ul>
+    </div>
+  </section>
+
+  <!-- Reseñas (texto de Google que mostraba el widget de Trustindex) -->
+  <section class="contenedor py-14 lg:py-18">
+    <div class="mb-6 flex flex-wrap items-baseline justify-between gap-4">
+      <h2 class="text-3xl font-bold text-morado lg:text-[34px]">Lo que dicen nuestros pacientes</h2>
+      <a href={CLINICA.mapa} class="font-semibold">★★★★★ Excelente · 226 reseñas en Google</a>
+    </div>
+    <ul class="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+      {resenas.map((r) => (
+        <li class="tarjeta">
+          <p class="text-[#b87f00]" aria-label="5 estrellas">★★★★★</p>
+          <blockquote class="mt-2 mb-3 space-y-2 text-base">{r.texto.split(/\n+/).map((p) => <p>{p}</p>)}</blockquote>
+          <p class="text-[15px] font-bold">{r.nombre} · {r.fecha}</p>
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  <!-- Promociones + Dónde estamos -->
+  <section class="contenedor grid gap-6 pb-14 md:grid-cols-2 lg:pb-18">
+    <div class="rounded-lg bg-morado p-8 text-white lg:p-9">
+      <h2 class="mb-3 text-[28px] font-bold">Promociones y tarjetas regalo</h2>
+      <p class="mb-2">¿Quieres aprovecharte de nuestras promociones? Descuentos, ventajas y nuestras tarjetas regalo te están esperando.</p>
+      <p class="mb-6">¡Estás a un clic de descubrirlas!</p>
+      <a href="/promociones/" class="boton bg-white px-5 py-2.5 text-morado hover:bg-fondo hover:text-morado">Ver promociones</a>
+    </div>
+    <div class="tarjeta p-8 lg:p-9">
+      <h2 class="mb-3 text-[28px] font-bold text-morado">Dónde estamos</h2>
+      <dl class="grid gap-x-6 gap-y-3 text-base sm:grid-cols-2">
+        <div><dt class="font-bold">Dirección</dt><dd>{CLINICA.direccion.calle}<br />{CLINICA.direccion.cp} {CLINICA.direccion.ciudad}</dd></div>
+        <div><dt class="font-bold">Cita</dt><dd>WhatsApp: {CLINICA.whatsappVisible}<br />Teléfono: {CLINICA.telefonoVisible}</dd></div>
+        <div><dt class="font-bold">Metro</dt><dd>Arturo Soria y Pinar del Rey</dd></div>
+        <div><dt class="font-bold">Autobús</dt><dd>Líneas 9, 53, 70, 72 y 73</dd></div>
+      </dl>
+      <div class="mt-5 flex flex-wrap items-center gap-5">
+        <a href={whatsappUrl()} data-evento="whatsapp_portada_mapa" class="boton boton-whatsapp px-4 py-2.5"><Icono nombre="whatsapp" />Escríbenos</a>
+        <a href={CLINICA.mapa} class="font-bold">Cómo llegar en el mapa →</a>
+      </div>
+    </div>
+  </section>
+
+  {ultimos.length > 0 && (
+    <section class="bg-fondo">
+      <div class="contenedor py-14 lg:py-18">
+        <div class="mb-6 flex flex-wrap items-baseline justify-between gap-4">
+          <h2 class="text-3xl font-bold text-morado lg:text-[34px]">Del blog</h2>
+          <a href="/noticias/" class="font-semibold">Todos los artículos →</a>
+        </div>
+        <Tarjetas items={ultimos} />
+      </div>
     </section>
   )}
+
+  <!-- Colaboradores -->
+  <section class="border-t border-linea">
+    <div class="contenedor flex flex-wrap items-center justify-center gap-x-10 gap-y-6 py-8">
+      <h2 class="font-semibold text-slate-600">Colaboradores</h2>
+      {colaboradores.map((c) => {
+        const img = <img src={c.img} alt={c.nombre} width={c.w} height={c.h} loading="lazy" class="h-16 w-auto object-contain" />;
+        return c.href ? <a href={c.href} rel="noopener">{img}</a> : img;
+      })}
+    </div>
+  </section>
 </Base>

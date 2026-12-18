@@ -1,0 +1,30 @@
+---
+// Archivos de etiqueta de WordPress: /tag/<slug>/
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import Migas from '../../components/Migas.astro';
+import Tarjetas from '../../components/Tarjetas.astro';
+import tax from '../../data/taxonomias.json';
+
+export function getStaticPaths() {
+  return tax.etiquetas.map((t) => ({ params: { slug: t.slug }, props: { nombre: t.nombre } }));
+}
+
+const { slug } = Astro.params;
+const { nombre } = Astro.props;
+const items = [
+  ...(await getCollection('blog', (p) => !p.data.draft)),
+  ...(await getCollection('paginas')),
+].filter((p) => p.data.etiquetas.includes(slug))
+  .sort((a, b) => (b.data.pubDate?.valueOf() ?? 0) - (a.data.pubDate?.valueOf() ?? 0));
+const Nombre = nombre.charAt(0).toUpperCase() + nombre.slice(1);
+const corta = (t: string, max: number) => (t.length <= max ? t : t.slice(0, t.lastIndexOf(' ', max - 1)).replace(/[,:]$/, '') + '…');
+---
+<Base title={corta(`${Nombre}: artículos de fisioterapia en Madrid`, 70)}
+  description={corta(`Artículos de FisioDual sobre ${nombre}: qué es, síntomas, tratamiento de fisioterapia y ejercicios. Clínica de fisioterapia y osteopatía en Madrid.`, 160)}>
+  <div class="contenedor py-8 lg:py-10">
+    <Migas items={[{ href: '/noticias/', label: 'Blog' }, { href: Astro.url.pathname, label: Nombre }]} />
+    <h1 class="mb-8 text-3xl font-bold text-morado md:text-[2.5rem]">{Nombre}</h1>
+    {items.length > 0 ? <Tarjetas items={items} /> : <p>No hay artículos con esta etiqueta. <a href="/noticias/">Ver el blog</a>.</p>}
+  </div>
+</Base>

@@ -6,7 +6,9 @@
     "dev": "astro dev",
     "build": "astro check && astro build",
     "preview": "astro preview",
-    "astro": "astro"
+    "astro": "astro",
+    "validar": "node scripts/validar.mjs scripts/datos/urls-wordpress.txt",
+    "imagenes": "node scripts/optimizar-imagenes.mjs"
   },
   "dependencies": {
     "@astrojs/sitemap": "^3.7.8",
@@ -18,6 +20,10 @@
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
     "@tailwindcss/typography": "^0.5.20",
+    "cheerio": "^1.2.0",
+    "svgo": "^4.1.0",
+    "turndown": "^7.2.5",
+    "turndown-plugin-gfm": "^1.0.2",
     "typescript": "^6.0.3"
   }
 }

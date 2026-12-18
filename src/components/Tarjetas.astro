@@ -1,0 +1,27 @@
+---
+// Rejilla de tarjetas para listados (blog, categorías, etiquetas, fichas).
+import type { CollectionEntry } from 'astro:content';
+import { existsSync } from 'node:fs';
+type Entrada = CollectionEntry<'blog'> | CollectionEntry<'paginas'>;
+interface Props { items: Entrada[]; fecha?: boolean }
+const { items, fecha = true } = Astro.props;
+// Miniatura generada por scripts/optimizar-imagenes.mjs; si no hay (imagen nueva), la original.
+const mini = (src: string) => (existsSync(`public/miniaturas${src}.webp`) ? `/miniaturas${src}.webp` : src);
+const fmt = (d: Date) => d.toLocaleDateString('es-ES', { day: 'numeric', month: 'long', year: 'numeric' });
+---
+<ul class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+  {items.map((p) => (
+    <li class="tarjeta flex flex-col overflow-hidden p-0">
+      {p.data.image && (
+        <img src={mini(p.data.image)} alt="" width="480" height="270" loading="lazy" decoding="async" class="aspect-video w-full object-cover" />
+      )}
+      <div class="flex flex-1 flex-col p-5">
+        <a href={`/${p.id}/`} class="text-lg leading-snug font-bold text-morado no-underline hover:text-turquesa-texto">{p.data.h1 ?? p.data.title}</a>
+        <p class="mt-2 text-[15px] text-slate-600">{p.data.description}</p>
+        {fecha && p.data.pubDate && (
+          <time datetime={p.data.pubDate.toISOString()} class="mt-auto pt-3 text-sm text-slate-500">{fmt(p.data.pubDate)}</time>
+        )}
+      </div>
+    </li>
+  ))}
+</ul>

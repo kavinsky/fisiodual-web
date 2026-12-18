@@ -1,0 +1,100 @@
+# Sveltia CMS (compatible con Decap): edita el blog en Markdown y hace commit en GitHub.
+# Cada artículo publicado dispara un nuevo build en el hosting.
+backend:
+  name: github
+  repo: kavinsky/fisiodual-web
+  branch: main
+  # base_url: https://<worker-de-autenticacion>.workers.dev  # OAuth (ver README); sin él, acceso con token personal
+  commit_messages:
+    create: "Blog: nuevo artículo «{{slug}}»"
+    update: "Blog: actualiza «{{slug}}»"
+    delete: "Blog: borra «{{slug}}»"
+    uploadMedia: "Blog: sube {{path}}"
+    deleteMedia: "Blog: borra {{path}}"
+
+locale: es
+site_url: https://www.fisiodual.com
+logo_url: /logo-fisiodual.svg
+media_folder: public/img/blog
+public_folder: /img/blog
+
+collections:
+  - name: noticias
+    label: Blog (noticias)
+    label_singular: Artículo
+    description: "Se publica en https://www.fisiodual.com/noticias/<slug>/. El título SEO y la descripción son obligatorios."
+    folder: src/content/blog/noticias
+    create: true
+    slug: "{{slug}}"
+    extension: md
+    format: frontmatter
+    sortable_fields: [pubDate, title]
+    summary: "{{h1}}"
+    fields: &campos_articulo
+      - { name: h1, label: "Título del artículo (H1)", widget: string }
+      - { name: title, label: "Título SEO (10–70 caracteres)", widget: string, pattern: ['^.{10,70}$', 'Entre 10 y 70 caracteres'] }
+      - { name: description, label: "Meta description (70–160 caracteres)", widget: text, pattern: ['^[\s\S]{70,160}$', 'Entre 70 y 160 caracteres'] }
+      - { name: pubDate, label: "Fecha de publicación", widget: datetime, time_format: false, format: "YYYY-MM-DD" }
+      - { name: updatedDate, label: "Fecha de revisión", widget: datetime, time_format: false, format: "YYYY-MM-DD", required: false }
+      - name: autor
+        label: Autor
+        widget: select
+        options:
+          - { label: "Daniel Fernández Pastor", value: daniel-fernandez-pastor }
+          - { label: "Jesús Gordillo Sanabria", value: jesus-gordillo-sanabria }
+      - { name: image, label: "Imagen destacada", widget: image, required: false }
+      - { name: imageAlt, label: "Texto alternativo de la imagen", widget: string, required: false }
+      - name: relacionadas
+        label: "Fichas relacionadas (enlazado interno)"
+        hint: "Patologías y especialidades de las que trata el artículo. El artículo aparecerá en esas fichas."
+        widget: select
+        multiple: true
+        required: false
+        options:
+          - { label: "Especialidad: Diatermia por radiofrecuencia o tecarterapia", value: "disciplinas/diatermia-por-radiofrecuencia-o-tecarterapia" }
+          - { label: "Especialidad: Fibrolisis diacutánea instrumental", value: "disciplinas/fibrolisis-diacutanea-instrumental" }
+          - { label: "Especialidad: Fisioterapia del suelo pélvico", value: "disciplinas/fisioterapia-del-suelo-pelvico" }
+          - { label: "Especialidad: Fisioterapia", value: "disciplinas/fisioterapia" }
+          - { label: "Especialidad: Gimnasia abdominal hipopresiva", value: "disciplinas/gimnasia-abdominal-hipopresiva" }
+          - { label: "Especialidad: Terapia miofascial", value: "disciplinas/miofascial" }
+          - { label: "Especialidad: Neuromodulación percutánea", value: "disciplinas/neuromodulacion" }
+          - { label: "Especialidad: Osteopatía", value: "disciplinas/osteopatia" }
+          - { label: "Especialidad: Pilates terapéutico", value: "disciplinas/pilates" }
+          - { label: "Especialidad: Punción seca", value: "disciplinas/puncion-seca" }
+          - { label: "Especialidad: Terapias complementarias", value: "disciplinas/terapias-complementarias" }
+          - { label: "Patología: Cardiorrespiratoria", value: "patologias/cardiorespiratoria" }
+          - { label: "Patología: Fisioterapia deportiva", value: "patologias/deportiva" }
+          - { label: "Patología: Fisioterapia geriátrica", value: "patologias/fisioterapia-geriatrica" }
+          - { label: "Patología: Fisioterapia neurológica", value: "patologias/fisioterapia-neurologica" }
+          - { label: "Patología: Fisioterapia oncológica", value: "patologias/fisioterapia-oncologica" }
+          - { label: "Patología: Fisioterapia pediátrica", value: "patologias/fisioterapia-pediatrica" }
+          - { label: "Patología: Fisioterapia reumatológica", value: "patologias/fisioterapia-reumatologica" }
+          - { label: "Patología: Fisioterapia traumatológica", value: "patologias/fisioterapia-traumatologica" }
+          - { label: "Patología: Fisioterapia uroginecológica", value: "patologias/fisioterapia-uroginecologica" }
+          - { label: "Patología: Otras patologías", value: "patologias/otras-patologias" }
+          - { label: "Patología: Pre y post cirugía", value: "patologias/prepost-cirugia" }
+      - { name: etiquetas, label: Etiquetas, widget: list, required: false, hint: "Slugs de etiqueta, en minúsculas y con guiones" }
+      - { name: draft, label: "Borrador (no se publica)", widget: boolean, default: false, required: false }
+      - { name: body, label: Contenido, widget: markdown }
+  - name: consultas
+    label: Consultas de pacientes
+    label_singular: Consulta
+    folder: src/content/blog/consultas
+    create: true
+    slug: "{{slug}}"
+    extension: md
+    format: frontmatter
+    sortable_fields: [pubDate, title]
+    summary: "{{h1}} · {{pubDate | date('DD/MM/YYYY')}}"
+    fields: *campos_articulo
+  - name: promociones
+    label: Promociones
+    label_singular: Promoción
+    folder: src/content/blog/promociones
+    create: true
+    slug: "{{slug}}"
+    extension: md
+    format: frontmatter
+    sortable_fields: [pubDate, title]
+    summary: "{{h1}} · {{pubDate | date('DD/MM/YYYY')}}"
+    fields: *campos_articulo

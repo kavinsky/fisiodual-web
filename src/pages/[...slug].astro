@@ -1,146 +1,165 @@
 ---
-// Una sola ruta para todo el contenido: el id de la entrada es la URL de WordPress.
+// Una sola ruta para páginas, fichas y artículos: el id de la entrada es la URL de WordPress.
 import { getCollection, getEntries, getEntry, render, type CollectionEntry } from 'astro:content';
 import Base from '../layouts/Base.astro';
 import Migas from '../components/Migas.astro';
-import { CLINICA, telUrl, whatsappUrl } from '../consts';
+import Tarjetas from '../components/Tarjetas.astro';
+import Cita from '../components/Cita.astro';
+import { CLINICA } from '../consts';
+import tax from '../data/taxonomias.json';
 
 type Pagina = CollectionEntry<'paginas'>;
 type Post = CollectionEntry<'blog'>;
-type Props =
-  | { kind: 'pagina'; entry: Pagina }
-  | { kind: 'post'; entry: Post }
-  | { kind: 'categoria'; categoria: string; posts: Post[] };
-
-const fecha = (d: Date) => d.toLocaleDateString('es-ES', { day: 'numeric', month: 'long', year: 'numeric' });
-const categoriaDe = (p: Post) => p.id.split('/')[0];
-const titulo = (s: string) => s.charAt(0).toUpperCase() + s.slice(1).replace(/-/g, ' ');
+type Props = { kind: 'pagina'; entry: Pagina } | { kind: 'post'; entry: Post };
 
 export async function getStaticPaths() {
-  // getStaticPaths se ejecuta aislado: no puede usar helpers del frontmatter.
-  const categoriaDe = (p: Post) => p.id.split('/')[0];
   const paginas = await getCollection('paginas');
-  const posts = (await getCollection('blog', (p) => !p.data.draft))
-    .sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
-  const ids = new Set(paginas.map((p) => p.id));
-  const categorias = [...new Set(posts.map(categoriaDe))].filter((c) => !ids.has(c));
+  const posts = await getCollection('blog', (p) => !p.data.draft);
   return [
     ...paginas.map((entry) => ({ params: { slug: entry.id }, props: { kind: 'pagina', entry } })),
     ...posts.map((entry) => ({ params: { slug: entry.id }, props: { kind: 'post', entry } })),
-    ...categorias.map((categoria) => ({
-      params: { slug: categoria },
-      props: { kind: 'categoria', categoria, posts: posts.filter((p) => categoriaDe(p) === categoria) },
-    })),
   ];
 }
 
-const props = Astro.props;
+const { kind, entry } = Astro.props;
+const { data } = entry;
+const fecha = (d: Date) => d.toLocaleDateString('es-ES', { day: 'numeric', month: 'long', year: 'numeric' });
+const titulo = (s: string) => s.charAt(0).toUpperCase() + s.slice(1).replace(/-/g, ' ');
+const porFecha = <T extends { data: { pubDate?: Date } }>(a: T, b: T) => (b.data.pubDate?.valueOf() ?? 0) - (a.data.pubDate?.valueOf() ?? 0);
+
 const paginas = await getCollection('paginas');
-const todos = await getCollection('blog', (p) => !p.data.draft);
+const posts = (await getCollection('blog', (p) => !p.data.draft)).sort(porFecha);
 
 // Migas: cada segmento de la URL, con el título de su página si existe.
-const segs = Astro.url.pathname.split('/').filter(Boolean);
-const migas = segs.map((_, i) => {
-  const id = segs.slice(0, i + 1).join('/');
-  const p = paginas.find((x) => x.id === id);
-  return { href: `/${id}/`, label: p?.data.migas ?? p?.data.h1 ?? titulo(segs[i]) };
+const PADRES: Record<string, string> = { disciplinas: '/especialidades/', patologias: '/en-que-te-ayudamos/', noticias: '/noticias/', promociones: '/promociones/' };
+const segs = entry.id.split('/');
+const migas = segs.slice(0, -1).map((s) => {
+  const href = PADRES[s] ?? `/category/${s}/`;
+  const p = paginas.find((x) => `/${x.id}/` === href);
+  return { href, label: p?.data.migas ?? p?.data.h1 ?? titulo(s) };
 });
-if (props.kind !== 'categoria') migas[migas.length - 1].label = props.entry.data.migas ?? props.entry.data.h1 ?? props.entry.data.title;
+migas.push({ href: `/${entry.id}/`, label: data.migas ?? data.h1 ?? data.title });
 
-const Content = props.kind !== 'categoria' ? (await render(props.entry)).Content : null;
-let relacionadas: Pagina[] = [], articulos: Post[] = [], autor, ld: object[] = [];
-if (props.kind !== 'categoria') {
-  const { entry } = props;
-  relacionadas = await getEntries(entry.data.relacionadas);
-  articulos = todos.filter((p) => p.id !== entry.id && (
-    p.data.relacionadas.some((r) => r.id === entry.id || entry.data.relacionadas.some((x) => x.id === r.id))
-  )).slice(0, 4);
+const { Content } = await render(entry);
+const relacionadas = await getEntries(data.relacionadas);
+
+// Listados dentro de una página (Blog, Promociones, Especialidades, ¿En qué te ayudamos?)
+let listado: (Post | Pagina)[] = [];
+if (kind === 'pagina' && entry.data.listado) {
+  const l = entry.data.listado;
+  listado = l === 'disciplinas' || l === 'patologias'
+    ? paginas.filter((p) => p.data.tipo === l.slice(0, -1)).sort((a, b) => (a.data.orden ?? 99) - (b.data.orden ?? 99))
+    : posts.filter((p) => p.id.startsWith(`${l}/`));
 }
-if (props.kind === 'post') {
-  const { data } = props.entry;
-  autor = await getEntry(data.autor);
+
+// Artículos relacionados: los que enlazan esta ficha, o comparten ficha con este artículo; si no hay, los últimos de la categoría.
+let articulos: Post[] = [];
+if (kind === 'post' || entry.data.tipo !== 'pagina') {
+  // Ficha: los artículos que la enlazan. Artículo: los que comparten alguna ficha con él.
+  const ids = new Set(kind === 'post' ? data.relacionadas.map((r) => r.id) : [entry.id]);
+  articulos = posts.filter((p) => p.id !== entry.id && p.data.relacionadas.some((r) => ids.has(r.id)));
+  if (kind === 'post' && articulos.length < 3) {
+    articulos.push(...posts.filter((p) => p.id !== entry.id && p.id.split('/')[0] === segs[0] && !articulos.includes(p)).slice(0, 3 - articulos.length));
+  }
+  articulos = articulos.slice(0, 6);
+}
+
+const autor = kind === 'post' ? await getEntry(entry.data.autor) : undefined;
+const url = new URL(Astro.url.pathname, Astro.site).href;
+const ld: object[] = [];
+if (kind === 'post') {
   ld.push({
     '@context': 'https://schema.org',
     '@type': 'Article',
     headline: data.h1 ?? data.title,
     description: data.description,
-    datePublished: data.pubDate.toISOString(),
-    dateModified: (data.updatedDate ?? data.pubDate).toISOString(),
+    image: data.image ? new URL(data.image, Astro.site).href : undefined,
+    datePublished: entry.data.pubDate.toISOString(),
+    dateModified: (data.updatedDate ?? entry.data.pubDate).toISOString(),
     inLanguage: 'es',
-    mainEntityOfPage: new URL(Astro.url.pathname, Astro.site).href,
-    author: { '@type': 'Person', name: autor!.data.nombre, jobTitle: autor!.data.cargo },
+    mainEntityOfPage: url,
+    author: {
+      '@type': 'Person',
+      name: autor!.data.nombre,
+      jobTitle: autor!.data.cargo,
+      url: new URL('/los-profesionales/', Astro.site).href,
+      ...(autor!.data.colegiado && { identifier: `Colegiado CPFCM nº ${autor!.data.colegiado}` }),
+    },
     publisher: { '@id': `${CLINICA.url}/#clinica` },
   });
 }
-if (props.kind === 'pagina' && props.entry.data.tipo === 'patologia') {
-  const { data } = props.entry;
+if (kind === 'pagina' && entry.data.tipo === 'patologia') {
   ld.push({
     '@context': 'https://schema.org',
     '@type': 'MedicalWebPage',
     name: data.title,
     description: data.description,
+    url,
     about: { '@type': 'MedicalCondition', name: data.h1 ?? data.title },
+    publisher: { '@id': `${CLINICA.url}/#clinica` },
   });
 }
-
-const meta = props.kind === 'categoria'
-  ? { title: `${titulo(props.categoria)}: artículos de fisioterapia en Madrid`, description: `Artículos de ${titulo(props.categoria).toLowerCase()} del equipo de FisioDual, clínica de fisioterapia y osteopatía en Madrid.`, noindex: false, image: undefined }
-  : props.entry.data;
+if (kind === 'pagina' && entry.data.tipo === 'disciplina') {
+  ld.push({
+    '@context': 'https://schema.org',
+    '@type': 'MedicalWebPage',
+    name: data.title,
+    description: data.description,
+    url,
+    about: { '@type': 'MedicalTherapy', name: data.h1 ?? data.title },
+    publisher: { '@id': `${CLINICA.url}/#clinica` },
+  });
+}
+const esArticulo = kind === 'post' || entry.data.tipo === 'patologia' || entry.data.tipo === 'disciplina';
 ---
-<Base title={meta.title} description={meta.description} image={meta.image} noindex={meta.noindex}
-  ogType={props.kind === 'post' ? 'article' : 'website'} jsonLd={ld}>
-  <Migas items={migas} />
+<Base title={data.title} description={data.description} image={data.image} noindex={data.noindex}
+  ogType={kind === 'post' ? 'article' : 'website'} jsonLd={ld}>
+  <div class="contenedor py-8 lg:py-10">
+    <Migas items={migas} />
 
-  {props.kind === 'categoria' ? (
-    <>
-      <h1 class="mb-8 text-3xl font-bold text-morado md:text-4xl">{titulo(props.categoria)}</h1>
-      <ul class="grid gap-6 md:grid-cols-2">
-        {props.posts.map((p) => (
-          <li class="rounded-xl border border-slate-200 p-5">
-            <a href={`/${p.id}/`} class="text-lg font-semibold">{p.data.h1 ?? p.data.title}</a>
-            <p class="mt-2 text-slate-600">{p.data.description}</p>
-            <time datetime={p.data.pubDate.toISOString()} class="mt-2 block text-sm text-slate-500">{fecha(p.data.pubDate)}</time>
-          </li>
-        ))}
-      </ul>
-    </>
-  ) : (
-    <article class="prose prose-slate max-w-3xl prose-headings:text-morado prose-a:text-turquesa-texto">
-      <h1>{props.entry.data.h1 ?? props.entry.data.title}</h1>
-      {props.kind === 'post' && (
-        <p class="text-sm text-slate-500">
-          Por {autor!.data.nombre} · Publicado el <time datetime={props.entry.data.pubDate.toISOString()}>{fecha(props.entry.data.pubDate)}</time>
-          {props.entry.data.updatedDate && <> · Revisado el <time datetime={props.entry.data.updatedDate.toISOString()}>{fecha(props.entry.data.updatedDate)}</time></>}
+    <article class="prose prose-slate max-w-3xl prose-headings:text-morado prose-h2:mt-10 prose-a:text-turquesa-texto prose-strong:text-slate-900 prose-table:text-[15px]">
+      <h1 class="text-3xl leading-tight md:text-[2.5rem]">{data.h1 ?? data.title}</h1>
+      {kind === 'post' && (
+        <p class="not-prose -mt-4 mb-6 text-[15px] text-slate-500">
+          Por <a href="/los-profesionales/">{autor!.data.nombre}</a>{autor!.data.colegiado && <> (fisioterapeuta colegiado nº {autor!.data.colegiado})</>}
+          {' · '}Publicado el <time datetime={entry.data.pubDate.toISOString()}>{fecha(entry.data.pubDate)}</time>
+          {data.updatedDate && <> · Revisado el <time datetime={data.updatedDate.toISOString()}>{fecha(data.updatedDate)}</time></>}
         </p>
       )}
-      {Content && <Content />}
+      {esArticulo && data.image && (
+        <img src={data.image} alt={data.imageAlt ?? ''} width="1200" height="675" class="aspect-video w-full object-cover" fetchpriority="high" />
+      )}
+      <Content />
     </article>
-  )}
 
-  {relacionadas.length > 0 && (
-    <section class="mt-12 max-w-3xl">
-      <h2 class="mb-3 text-xl font-bold text-morado">Te puede interesar</h2>
-      <ul class="flex flex-wrap gap-2">
-        {relacionadas.map((r) => <li><a href={`/${r.id}/`} class="inline-block rounded-full border border-turquesa px-3 py-1 text-sm no-underline">{r.data.migas ?? r.data.h1 ?? r.data.title}</a></li>)}
-      </ul>
-    </section>
-  )}
+    {listado.length > 0 && (
+      <section class="mt-10">
+        <Tarjetas items={listado} fecha={kind === 'pagina' && (entry.data.listado === 'noticias' || entry.data.listado === 'promociones')} />
+      </section>
+    )}
 
-  {articulos.length > 0 && (
-    <section class="mt-10 max-w-3xl">
-      <h2 class="mb-3 text-xl font-bold text-morado">Artículos relacionados</h2>
-      <ul class="list-disc pl-5">
-        {articulos.map((p) => <li><a href={`/${p.id}/`}>{p.data.h1 ?? p.data.title}</a></li>)}
-      </ul>
-    </section>
-  )}
+    {relacionadas.length > 0 && (
+      <section class="mt-12 max-w-3xl">
+        <h2 class="mb-3 text-xl font-bold text-morado">Te puede interesar</h2>
+        <ul class="flex flex-wrap gap-2">
+          {relacionadas.map((r) => <li><a href={`/${r.id}/`} class="inline-block rounded-full border border-turquesa px-3 py-1 text-[15px] no-underline hover:bg-turquesa-texto hover:text-white">{r.data.migas ?? r.data.h1 ?? r.data.title}</a></li>)}
+        </ul>
+      </section>
+    )}
 
-  <aside class="mt-12 max-w-3xl rounded-2xl bg-morado/5 p-6">
-    <p class="text-lg font-semibold text-morado">¿Quieres que te valoremos?</p>
-    <p class="mt-1 text-slate-600">Escríbenos por WhatsApp y te damos cita. Si lo prefieres, llámanos.</p>
-    <div class="mt-4 flex flex-wrap gap-3">
-      <a href={whatsappUrl()} data-evento="whatsapp_contenido" class="rounded-full bg-whatsapp px-5 py-2 font-semibold text-white no-underline">Pedir cita por WhatsApp</a>
-      <a href={telUrl} data-evento="llamar_contenido" class="rounded-full border border-morado px-5 py-2 font-semibold text-morado no-underline">Llamar al {CLINICA.telefonoVisible}</a>
-    </div>
-  </aside>
+    {articulos.length > 0 && (
+      <section class="mt-12">
+        <h2 class="mb-4 text-2xl font-bold text-morado">Artículos relacionados</h2>
+        <Tarjetas items={articulos} />
+      </section>
+    )}
+
+    {data.etiquetas.length > 0 && kind === 'post' && (
+      <p class="mt-8 max-w-3xl text-sm text-slate-500">
+        Etiquetas: {data.etiquetas.map((t, i) => <>{i > 0 && ', '}<a href={`/tag/${t}/`}>{tax.etiquetas.find((x) => x.slug === t)?.nombre ?? t}</a></>)}
+      </p>
+    )}
+
+    <Cita />
+  </div>
 </Base>

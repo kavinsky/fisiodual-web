@@ -1,0 +1,12 @@
+---
+import Icono from './Icono.astro';
+import { CLINICA, telUrl, whatsappUrl } from '../consts';
+---
+<aside class="mt-14 flex max-w-3xl flex-col gap-4 rounded-lg bg-fondo p-6 sm:p-8">
+  <p class="text-xl font-bold text-morado">¿Quieres que valoremos tu caso?</p>
+  <p class="text-slate-700">Escríbenos por WhatsApp y te damos cita. Si lo prefieres, llámanos de {CLINICA.horario.dias.toLowerCase()} de {CLINICA.horario.abre} a {CLINICA.horario.cierra}.</p>
+  <div class="flex flex-wrap gap-3">
+    <a href={whatsappUrl()} data-evento="whatsapp_contenido" class="boton boton-whatsapp px-5 py-3"><Icono nombre="whatsapp" />Pedir cita por WhatsApp</a>
+    <a href={telUrl} data-evento="llamar_contenido" class="boton boton-borde px-5 py-3"><Icono nombre="telefono" />Llamar al {CLINICA.telefonoVisible}</a>
+  </div>
+</aside>

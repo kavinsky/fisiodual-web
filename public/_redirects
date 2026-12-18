@@ -1,2 +1,35 @@
-# Redirecciones 301 (Cloudflare Pages / Netlify). Una línea por URL que cambie:
-# /url-antigua/  /url-nueva/  301
+# Redirecciones 301 (Cloudflare Pages / Netlify). Una línea por URL que cambia.
+# Todas las URLs de contenido de WordPress se mantienen; estas son las que no tienen equivalente.
+
+# Página de pruebas que pasa a borrador
+/testing-promo/  /promociones/  301
+
+# Archivos de autor (exponían los nombres de usuario de WordPress)
+/author/4dm1n_f1s10du4l/  /los-profesionales/  301
+/author/editor_daniel/  /los-profesionales/  301
+/author/editor_jesus/  /los-profesionales/  301
+
+# Portfolio de Avada: fichas vacías (solo título e imagen), se envían a su ficha de especialidad
+/portfolio-items/fisioterapia/  /disciplinas/fisioterapia/  301
+/portfolio-items/osteopatia/  /disciplinas/osteopatia/  301
+/portfolio-items/terapia-miofascial/  /disciplinas/miofascial/  301
+/portfolio-items/puncion-seca/  /disciplinas/puncion-seca/  301
+/portfolio-items/preparacion-fisica/  /especialidades/  301
+/portfolio_category/tratamientos/  /especialidades/  301
+
+# Prefijos de categoría sin página propia en WordPress (por si alguien recorta la URL)
+/disciplinas/  /especialidades/  301
+/patologias/  /en-que-te-ayudamos/  301
+/consultas/  /category/consultas/  301
+/sin-categoria/  /category/sin-categoria/  301
+
+# Feeds y rutas técnicas de WordPress
+/feed/  /noticias/  301
+/comments/feed/  /noticias/  301
+/wp-sitemap.xml  /sitemap-index.xml  301
+/wp-admin/*  /  301
+/wp-login.php  /  301
+
+# Slugs antiguos que WordPress ya redirigía (detectados en enlaces internos)
+/noticias/endometriosis-y-osteopatia/  /noticias/endometriosis/  301
+/patologias/uroginecologia/  /patologias/fisioterapia-uroginecologica/  301

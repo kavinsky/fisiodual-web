@@ -3,15 +3,36 @@
 @plugin '@tailwindcss/typography';
 
 @theme {
-  --font-sans: 'Source Sans 3 Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-sans: 'Source Sans 3 Variable', 'Source Sans Pro', ui-sans-serif, system-ui, sans-serif;
   /* Paleta medida en la web actual */
   --color-morado: #4e3c98;
   --color-morado-oscuro: #3a2c74;
+  --color-morado-noche: #2e2459;
   --color-turquesa: #00a0bc; /* decorativo: no llega a 4,5:1 sobre blanco */
   --color-turquesa-texto: #00809a; /* botones y enlaces */
-  --color-whatsapp: #0e7a3f;
+  --color-turquesa-claro: #7fe3f2; /* texto sobre fondos oscuros */
+  --color-whatsapp: #1e7b47;
+  --color-linea: #e6e4ef;
+  --color-fondo: #f3f2f8;
 }
 
 @layer base {
   a { @apply text-turquesa-texto; }
+  a:hover { @apply text-morado; }
+  :focus-visible { @apply outline-2 outline-offset-2 outline-turquesa-texto; }
 }
+
+@layer components {
+  .contenedor { @apply mx-auto w-full max-w-[1140px] px-4 sm:px-6; }
+  .boton { @apply inline-flex items-center justify-center gap-2 rounded-lg font-bold no-underline transition; }
+  .boton-whatsapp { @apply bg-whatsapp text-white hover:bg-[#17633a] hover:text-white; }
+  .boton-borde { @apply border-2 border-morado text-morado hover:bg-morado hover:text-white; }
+  .tarjeta { @apply rounded-lg border border-linea bg-white p-6; }
+  .video { @apply my-6 aspect-video w-full; }
+  .video iframe { @apply size-full rounded-lg; }
+  .menu-movil summary::-webkit-details-marker { display: none; }
+  .menu-movil summary { list-style: none; }
+}
+
+/* Contenido migrado de WordPress: imágenes fluidas aunque traigan width/height */
+.prose img { @apply h-auto max-w-full rounded-lg; }

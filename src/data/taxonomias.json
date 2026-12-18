@@ -1,0 +1,608 @@
+{
+  "categorias": [
+    {
+      "slug": "cardiorespiratoria",
+      "nombre": "Cardiorespiratoria",
+      "padre": "patologias"
+    },
+    {
+      "slug": "consultas",
+      "nombre": "Consultas",
+      "padre": null,
+      "descripcion": "Consultas para la sección Consultorio"
+    },
+    {
+      "slug": "deportiva",
+      "nombre": "Deportiva",
+      "padre": "patologias"
+    },
+    {
+      "slug": "disciplinas",
+      "nombre": "Disciplinas",
+      "padre": null,
+      "descripcion": "Disciplinas (Como lo tratamos)"
+    },
+    {
+      "slug": "fisioterapia",
+      "nombre": "Fisioterapia",
+      "padre": "disciplinas"
+    },
+    {
+      "slug": "fisioterapia-geriatrica",
+      "nombre": "Fisioterapia Geriátrica",
+      "padre": "patologias"
+    },
+    {
+      "slug": "fisioterapia-neurologica",
+      "nombre": "Fisioterapia Neurológica",
+      "padre": "patologias"
+    },
+    {
+      "slug": "fsioterapia-oncologica",
+      "nombre": "Fisioterapia Oncológica",
+      "padre": "patologias"
+    },
+    {
+      "slug": "fisioterapia-pediatrica",
+      "nombre": "Fisioterapia Pediátrica",
+      "padre": "patologias"
+    },
+    {
+      "slug": "fisioterapia-reumatologica",
+      "nombre": "Fisioterapia Reumatológica",
+      "padre": "patologias"
+    },
+    {
+      "slug": "fisioterapia-traumatologica",
+      "nombre": "Fisioterapia Traumatológica",
+      "padre": "patologias"
+    },
+    {
+      "slug": "miofascial",
+      "nombre": "Miofascial",
+      "padre": "disciplinas"
+    },
+    {
+      "slug": "noticias",
+      "nombre": "Noticias",
+      "padre": null,
+      "descripcion": "Noticias del blog"
+    },
+    {
+      "slug": "osteopatia",
+      "nombre": "Osteopatia",
+      "padre": "disciplinas"
+    },
+    {
+      "slug": "otraspatologias",
+      "nombre": "Otras patologías",
+      "padre": "patologias"
+    },
+    {
+      "slug": "patologias",
+      "nombre": "Patologías",
+      "padre": null,
+      "descripcion": "Familia de patologias"
+    },
+    {
+      "slug": "prepostcirujia",
+      "nombre": "Pre/Post cirugía",
+      "padre": "patologias"
+    },
+    {
+      "slug": "promociones",
+      "nombre": "Promociones",
+      "padre": null,
+      "descripcion": "Promociones de la seccion del menu"
+    },
+    {
+      "slug": "sin-categoria",
+      "nombre": "Sin categoría",
+      "padre": null
+    },
+    {
+      "slug": "terapias_complementarias",
+      "nombre": "Terapias complementarias",
+      "padre": "disciplinas"
+    },
+    {
+      "slug": "uroginecologia",
+      "nombre": "Uroginecología",
+      "padre": "patologias"
+    }
+  ],
+  "etiquetas": [
+    {
+      "slug": "alivio-dolor-hombro",
+      "nombre": "alivio dolor hombro"
+    },
+    {
+      "slug": "anterolistesis-lumbar",
+      "nombre": "anterolistesis lumbar"
+    },
+    {
+      "slug": "aplastamiento-vertebral",
+      "nombre": "aplastamiento vertebral"
+    },
+    {
+      "slug": "apretar-dientes",
+      "nombre": "apretar dientes"
+    },
+    {
+      "slug": "aquiles",
+      "nombre": "aquiles"
+    },
+    {
+      "slug": "articulacion-temporo-mandibular",
+      "nombre": "articulacion temporo mandibular"
+    },
+    {
+      "slug": "bruxismo",
+      "nombre": "bruxismo"
+    },
+    {
+      "slug": "causas-esguince-del-ligamento-lateral-interno-de-la-rodilla",
+      "nombre": "causas esguince del ligamento lateral interno de la rodilla"
+    },
+    {
+      "slug": "causas-hernia-inguinal",
+      "nombre": "causas hernia inguinal"
+    },
+    {
+      "slug": "codo",
+      "nombre": "codo"
+    },
+    {
+      "slug": "debilidad-osea-columna",
+      "nombre": "debilidad osea columna"
+    },
+    {
+      "slug": "dedo-del-pie-en-garra-o-martillo",
+      "nombre": "Dedo del Pie en Garra o Martillo"
+    },
+    {
+      "slug": "dedo-en-resorte",
+      "nombre": "dedo en resorte"
+    },
+    {
+      "slug": "dedo-en-resorte-fisioterapia",
+      "nombre": "dedo en resorte fisioterapia"
+    },
+    {
+      "slug": "definicion-esguince-del-ligamento-lateral-interno-de-la-rodilla",
+      "nombre": "definicion esguince del ligamento lateral interno de la rodilla"
+    },
+    {
+      "slug": "destacado",
+      "nombre": "destacado"
+    },
+    {
+      "slug": "diafragma",
+      "nombre": "diafragma"
+    },
+    {
+      "slug": "diafragma-funciones",
+      "nombre": "diafragma funciones"
+    },
+    {
+      "slug": "diafragma-y-osteopatia",
+      "nombre": "diafragma y osteopatia"
+    },
+    {
+      "slug": "diagnostico-luxacion-de-hombro",
+      "nombre": "diagnostico luxación de hombro"
+    },
+    {
+      "slug": "diagnostico-tendinitis-del-popliteo",
+      "nombre": "diagnostico tendinitis del poplíteo"
+    },
+    {
+      "slug": "diatermia",
+      "nombre": "diatermia"
+    },
+    {
+      "slug": "dolor-boca",
+      "nombre": "dolor boca"
+    },
+    {
+      "slug": "dolor-espalda",
+      "nombre": "dolor espalda"
+    },
+    {
+      "slug": "dolor-hombro",
+      "nombre": "dolor hombro"
+    },
+    {
+      "slug": "dolor-mandibula",
+      "nombre": "dolor mandibula"
+    },
+    {
+      "slug": "dolor-mano",
+      "nombre": "dolor mano"
+    },
+    {
+      "slug": "dolor-pie",
+      "nombre": "dolor pie"
+    },
+    {
+      "slug": "dolor-talon",
+      "nombre": "dolor talon"
+    },
+    {
+      "slug": "dolor-zona-anterior-hombro",
+      "nombre": "dolor zona anterior hombro"
+    },
+    {
+      "slug": "ejercicio-dolor-espalda",
+      "nombre": "ejercicio dolor espalda"
+    },
+    {
+      "slug": "ejercicio-dolor-lumbares",
+      "nombre": "ejercicio dolor lumbares"
+    },
+    {
+      "slug": "ejercicio-hernia-discal",
+      "nombre": "ejercicio hernia discal"
+    },
+    {
+      "slug": "ejercicios-anterolistesis-lumbar",
+      "nombre": "ejercicios anterolistesis lumbar"
+    },
+    {
+      "slug": "ejercicios-dedo-del-pie-en-garra-o-martillo",
+      "nombre": "ejercicios Dedo del Pie en Garra o Martillo"
+    },
+    {
+      "slug": "ejercicios-dedo-en-resorte",
+      "nombre": "ejercicios dedo en resorte"
+    },
+    {
+      "slug": "ejercicios-dolor-hombro",
+      "nombre": "ejercicios dolor hombro"
+    },
+    {
+      "slug": "ejercicios-dolor-pie",
+      "nombre": "ejercicios dolor pie"
+    },
+    {
+      "slug": "ejercicios-espalda",
+      "nombre": "ejercicios espalda"
+    },
+    {
+      "slug": "ejercicios-fractura-de-radio-y-cubito",
+      "nombre": "ejercicios fractura de radio y cubito"
+    },
+    {
+      "slug": "ejercicios-fractura-de-tibia-y-perone",
+      "nombre": "ejercicios fractura de tibia y perone"
+    },
+    {
+      "slug": "ejercicios-fractura-vertebral",
+      "nombre": "ejercicios fractura vertebral"
+    },
+    {
+      "slug": "ejercicios-ganglion-o-quiste-sinovial",
+      "nombre": "ejercicios Ganglión o Quiste sinovial"
+    },
+    {
+      "slug": "ejercicios-genu-varo",
+      "nombre": "ejercicios genu varo"
+    },
+    {
+      "slug": "ejercicios-hernia-de-hiato",
+      "nombre": "ejercicios hernia de hiato"
+    },
+    {
+      "slug": "ejercicios-hernia-inguinal",
+      "nombre": "ejercicios hernia inguinal"
+    },
+    {
+      "slug": "ejercicios-lumbares",
+      "nombre": "ejercicios lumbares"
+    },
+    {
+      "slug": "ejercicios-luxacion-de-hombro",
+      "nombre": "ejercicios luxación de hombro"
+    },
+    {
+      "slug": "ejercicios-metatarsalgia",
+      "nombre": "ejercicios metatarsalgia"
+    },
+    {
+      "slug": "ejercicios-osteopenia",
+      "nombre": "ejercicios osteopenia"
+    },
+    {
+      "slug": "ejercicios-osteopenia-columna-vertebral",
+      "nombre": "ejercicios osteopenia columna vertebral"
+    },
+    {
+      "slug": "ejercicios-para-protusion-lumbar",
+      "nombre": "ejercicios para protusion lumbar"
+    },
+    {
+      "slug": "ejercicios-piernas-arqueadas",
+      "nombre": "ejercicios piernas arqueadas"
+    },
+    {
+      "slug": "ejercicios-rizartrosis",
+      "nombre": "ejercicios rizartrosis"
+    },
+    {
+      "slug": "ejercicios-sacroileitis",
+      "nombre": "ejercicios Sacroileitis"
+    },
+    {
+      "slug": "ejercicios-tendinitis-rotuliana",
+      "nombre": "ejercicios Tendinitis Rotuliana"
+    },
+    {
+      "slug": "ejercicios-tendinopatia-o-tendinitis-gluteo-medio",
+      "nombre": "ejercicios Tendinopatia o Tendinitis Gluteo Medio"
+    },
+    {
+      "slug": "endometriosis",
+      "nombre": "endometriosis"
+    },
+    {
+      "slug": "endometriosis-y-osteopatia",
+      "nombre": "endometriosis y osteopatia"
+    },
+    {
+      "slug": "esguince-del-ligamento-lateral-interno-de-la-rodilla",
+      "nombre": "esguince del ligamento lateral interno de la rodilla"
+    },
+    {
+      "slug": "esguince-del-ligamento-lateral-interno-de-la-rodilla-ejercicios",
+      "nombre": "esguince del ligamento lateral interno de la rodilla ejercicios"
+    },
+    {
+      "slug": "fisioterapia",
+      "nombre": "fisioterapia"
+    },
+    {
+      "slug": "fisioterapia-anterolistesis-lumbar",
+      "nombre": "fisioterapia anterolistesis lumbar"
+    },
+    {
+      "slug": "fisioterapia-dedo-del-pie-en-garra-o-martillo",
+      "nombre": "fisioterapia Dedo del Pie en Garra o Martillo"
+    },
+    {
+      "slug": "fisioterapia-fractura-de-radio-y-cubito",
+      "nombre": "fisioterapia fractura de radio y cubito"
+    },
+    {
+      "slug": "fisioterapia-fractura-de-tibia-y-perone",
+      "nombre": "fisioterapia fractura de tibia y perone"
+    },
+    {
+      "slug": "fisioterapia-ganglion-o-quiste-sinovial",
+      "nombre": "fisioterapia Ganglión o Quiste sinovial"
+    },
+    {
+      "slug": "fisioterapia-hernia-inguinal",
+      "nombre": "fisioterapia hernia inguinal"
+    },
+    {
+      "slug": "fisioterapia-hombro",
+      "nombre": "fisioterapia hombro"
+    },
+    {
+      "slug": "fisioterapia-osteopenia",
+      "nombre": "fisioterapia osteopenia"
+    },
+    {
+      "slug": "fisioterapia-rizartrosis",
+      "nombre": "fisioterapia rizartrosis"
+    },
+    {
+      "slug": "fisioterapia-tendinitis-rotuliana",
+      "nombre": "fisioterapia Tendinitis Rotuliana"
+    },
+    {
+      "slug": "fractura-de-radio-y-cubito",
+      "nombre": "fractura de radio y cubito"
+    },
+    {
+      "slug": "fractura-de-tibia-y-perone",
+      "nombre": "fractura de tibia y perone"
+    },
+    {
+      "slug": "fractura-por-aplastamiento",
+      "nombre": "fractura por aplastamiento"
+    },
+    {
+      "slug": "ganglion-o-quiste-sinovial",
+      "nombre": "Ganglión o Quiste sinovial"
+    },
+    {
+      "slug": "genu-varo",
+      "nombre": "genu varo"
+    },
+    {
+      "slug": "genu-varo-de-piernas",
+      "nombre": "genu varo de piernas"
+    },
+    {
+      "slug": "haglund",
+      "nombre": "haglund"
+    },
+    {
+      "slug": "hernia",
+      "nombre": "hernia"
+    },
+    {
+      "slug": "hernia-de-hiato",
+      "nombre": "hernia de hiato"
+    },
+    {
+      "slug": "hernia-discal",
+      "nombre": "hernia discal"
+    },
+    {
+      "slug": "hernia-inguinal",
+      "nombre": "hernia inguinal"
+    },
+    {
+      "slug": "importancia-diafragma",
+      "nombre": "importancia diafragma"
+    },
+    {
+      "slug": "indiba",
+      "nombre": "indiba"
+    },
+    {
+      "slug": "luxacion-de-hombro",
+      "nombre": "luxación de hombro"
+    },
+    {
+      "slug": "metatarsalgia",
+      "nombre": "metatarsalgia"
+    },
+    {
+      "slug": "neuropatia-cubital",
+      "nombre": "neuropatia cubital"
+    },
+    {
+      "slug": "osteopatia",
+      "nombre": "osteopatia"
+    },
+    {
+      "slug": "osteopatia-hernia-inguinal",
+      "nombre": "osteopatia hernia inguinal"
+    },
+    {
+      "slug": "osteopenia",
+      "nombre": "osteopenia"
+    },
+    {
+      "slug": "osteopenia-columna",
+      "nombre": "osteopenia columna"
+    },
+    {
+      "slug": "osteopenia-columna-vertebral",
+      "nombre": "osteopenia columna vertebral"
+    },
+    {
+      "slug": "osteopenia-espalda",
+      "nombre": "osteopenia espalda"
+    },
+    {
+      "slug": "pineras-arqueadas",
+      "nombre": "pineras arqueadas"
+    },
+    {
+      "slug": "protusion-discal",
+      "nombre": "protusion discal"
+    },
+    {
+      "slug": "protusion-lumbar",
+      "nombre": "protusion lumbar"
+    },
+    {
+      "slug": "quervain",
+      "nombre": "quervain"
+    },
+    {
+      "slug": "radiofrecuencia",
+      "nombre": "radiofrecuencia"
+    },
+    {
+      "slug": "rehabilitacion-fractura-de-radio-y-cubito",
+      "nombre": "rehabilitacion fractura de radio y cubito"
+    },
+    {
+      "slug": "rizartrosis",
+      "nombre": "rizartrosis"
+    },
+    {
+      "slug": "sacroileitis",
+      "nombre": "Sacroileitis"
+    },
+    {
+      "slug": "sindrome-haglund",
+      "nombre": "sindrome haglund"
+    },
+    {
+      "slug": "sindrome-o-enfermedad-de-haglund",
+      "nombre": "Síndrome o enfermedad de Haglund"
+    },
+    {
+      "slug": "suelo-pelvico",
+      "nombre": "suelo pelvico"
+    },
+    {
+      "slug": "suelo-pelvico-y-osteopatia",
+      "nombre": "suelo pelvico y osteopatia"
+    },
+    {
+      "slug": "tarjeta-regalo",
+      "nombre": "tarjeta regalo"
+    },
+    {
+      "slug": "tarjeta-regalo-fisioterapia",
+      "nombre": "tarjeta regalo Fisioterapia"
+    },
+    {
+      "slug": "tecarterapia",
+      "nombre": "tecarterapia"
+    },
+    {
+      "slug": "tendinitis-aquiles",
+      "nombre": "tendinitis aquiles"
+    },
+    {
+      "slug": "tendinitis-del-popliteo-ejercicios-tendinitis-del-popliteo",
+      "nombre": "tendinitis del poplíteo ejercicios tendinitis del poplíteo"
+    },
+    {
+      "slug": "tendinitis-porcion-larga-del-biceps",
+      "nombre": "tendinitis porción larga del bíceps"
+    },
+    {
+      "slug": "tendinitis-rotuliana",
+      "nombre": "Tendinitis Rotuliana"
+    },
+    {
+      "slug": "tendinopatia-o-tendinitis-gluteo-medio",
+      "nombre": "Tendinopatia o Tendinitis Gluteo Medio"
+    },
+    {
+      "slug": "tenista",
+      "nombre": "tenista"
+    },
+    {
+      "slug": "tenosinovitis-de-quervain",
+      "nombre": "tenosinovitis de quervain"
+    },
+    {
+      "slug": "tenosinovitis-mano",
+      "nombre": "tenosinovitis mano"
+    },
+    {
+      "slug": "tratamiento-esguince-del-ligamento-lateral-interno-de-la-rodilla",
+      "nombre": "tratamiento esguince del ligamento lateral interno de la rodilla"
+    },
+    {
+      "slug": "tratamiento-hernia-de-hiato",
+      "nombre": "tratamiento hernia de hiato"
+    },
+    {
+      "slug": "tratamiento-luxacion-de-hombro",
+      "nombre": "tratamiento luxación de hombro"
+    },
+    {
+      "slug": "tratamiento-sacroileitis",
+      "nombre": "tratamiento Sacroileitis"
+    },
+    {
+      "slug": "tratamiento-tendinitis-del-popliteo",
+      "nombre": "tratamiento tendinitis del poplíteo"
+    },
+    {
+      "slug": "tratamiento-tendinopatia-o-tendinitis-gluteo-medio",
+      "nombre": "tratamiento Tendinopatia o Tendinitis Gluteo Medio"
+    }
+  ]
+}

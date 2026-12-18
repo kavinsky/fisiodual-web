@@ -1,0 +1,47 @@
+---
+// Archivos de categoría de WordPress: /category/<padre>/<hija>/ (incluyen las entradas de las subcategorías).
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import Migas from '../../components/Migas.astro';
+import Tarjetas from '../../components/Tarjetas.astro';
+import tax from '../../data/taxonomias.json';
+
+export async function getStaticPaths() {
+  const ruta = (slug: string): string => {
+    const c = tax.categorias.find((x) => x.slug === slug)!;
+    return c.padre ? `${ruta(c.padre)}/${slug}` : slug;
+  };
+  return tax.categorias.map((c) => ({ params: { slug: ruta(c.slug) }, props: { slug: c.slug } }));
+}
+
+const { slug } = Astro.props;
+const cat = tax.categorias.find((c) => c.slug === slug)!;
+const hijas = tax.categorias.filter((c) => c.padre === slug);
+const incluidas = new Set([slug, ...hijas.map((c) => c.slug)]);
+const items = [
+  ...(await getCollection('blog', (p) => !p.data.draft)),
+  ...(await getCollection('paginas')),
+].filter((p) => p.data.categorias.some((c) => incluidas.has(c)))
+  .sort((a, b) => (b.data.pubDate?.valueOf() ?? 0) - (a.data.pubDate?.valueOf() ?? 0));
+
+const padre = cat.padre ? tax.categorias.find((c) => c.slug === cat.padre) : undefined;
+const migas = [
+  ...(padre ? [{ href: `/category/${padre.slug}/`, label: padre.nombre }] : []),
+  { href: Astro.url.pathname, label: cat.nombre },
+];
+const n = items.length;
+---
+<Base title={`${cat.nombre}: fisioterapia y osteopatía en Madrid`}
+  description={`${cat.nombre} en FisioDual: ${n} ${n === 1 ? 'artículo' : 'artículos'} de nuestros fisioterapeutas y osteópatas sobre lesiones, tratamientos y ejercicios. Clínica en Madrid.`}>
+  <div class="contenedor py-8 lg:py-10">
+    <Migas items={migas} />
+    <h1 class="mb-3 text-3xl font-bold text-morado md:text-[2.5rem]">{cat.nombre}</h1>
+    <p class="mb-8 max-w-3xl text-slate-600">Artículos y fichas de FisioDual en la categoría «{cat.nombre}».</p>
+    {hijas.length > 0 && (
+      <ul class="mb-8 flex flex-wrap gap-2">
+        {hijas.map((h) => <li><a href={`${Astro.url.pathname}${h.slug}/`} class="inline-block rounded-full border border-turquesa px-3 py-1 text-[15px] no-underline">{h.nombre}</a></li>)}
+      </ul>
+    )}
+    {n > 0 ? <Tarjetas items={items} /> : <p>Todavía no hay artículos en esta categoría. <a href="/noticias/">Ver el blog</a>.</p>}
+  </div>
+</Base>

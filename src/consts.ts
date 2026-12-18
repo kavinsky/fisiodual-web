@@ -12,11 +12,19 @@ export const CLINICA = {
   },
   telefono: '+34910226951',
   telefonoVisible: '91 022 69 51',
-  // TODO: confirmar con la clínica el número de WhatsApp (se asume el fijo con WhatsApp Business).
-  whatsapp: '34910226951',
+  // Número del botón de WhatsApp de la web de WordPress (plugin Creame WhatsApp Me).
+  whatsapp: '34695261276',
+  whatsappVisible: '695 26 12 76',
   whatsappMensaje: 'Hola, me gustaría pedir cita en FisioDual.',
   horario: { dias: 'Lunes a viernes', abre: '10:00', cierra: '21:00' },
   transporte: 'Metro Arturo Soria y Pinar del Rey · Autobuses 9, 53, 70, 72, 73',
+  mapa: 'https://goo.gl/maps/QcyUs7kJo9o',
+  redes: [
+    { nombre: 'Facebook', url: 'https://www.facebook.com/fisiodual/' },
+    { nombre: 'Instagram', url: 'https://www.instagram.com/clinica_fisiodual/' },
+    { nombre: 'YouTube', url: 'https://youtube.com/channel/UCwUTKu5nfUS1gbzqB8wIZ1g' },
+    { nombre: 'X', url: 'https://twitter.com/fisiodual' },
+  ],
 } as const;
 
 export const whatsappUrl = (texto: string = CLINICA.whatsappMensaje) =>
@@ -24,12 +32,22 @@ export const whatsappUrl = (texto: string = CLINICA.whatsappMensaje) =>
 
 export const telUrl = `tel:${CLINICA.telefono}`;
 
-export const MENU = [
-  { href: '/especialidades/', label: 'Especialidades' },
-  { href: '/patologias/', label: 'Patologías' },
-  { href: '/disciplinas/', label: 'Disciplinas' },
-  { href: '/los-profesionales/', label: 'Equipo' },
+// Menú principal. `sub` despliega las fichas de ese tipo (se leen de la colección `paginas`).
+export const MENU: { href: string; label: string; sub?: 'patologia' | 'disciplina' }[] = [
+  { href: '/', label: 'Inicio' },
+  { href: '/los-profesionales/', label: 'Los profesionales' },
+  { href: '/en-que-te-ayudamos/', label: '¿En qué te ayudamos?', sub: 'patologia' },
+  { href: '/especialidades/', label: 'Especialidades', sub: 'disciplina' },
+  { href: '/pilates/', label: 'Pilates' },
+  { href: '/promociones/', label: 'Promociones' },
   { href: '/tarifas/', label: 'Tarifas' },
   { href: '/noticias/', label: 'Blog' },
   { href: '/contacto/', label: 'Contacto' },
+];
+
+export const LEGAL = [
+  { href: '/condiciones-de-uso/', label: 'Aviso legal y condiciones de uso' },
+  { href: '/politica-de-privacidad/', label: 'Política de privacidad' },
+  { href: '/politica-de-cookies/', label: 'Política de cookies' },
+  { href: '/mas-informacion-sobre-las-cookies/', label: 'Más información sobre las cookies' },
 ];
