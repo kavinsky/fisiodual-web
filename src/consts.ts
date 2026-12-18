@@ -18,7 +18,7 @@ export const CLINICA = {
   whatsappMensaje: 'Hola, me gustaría pedir cita en FisioDual.',
   horario: { dias: 'Lunes a viernes', abre: '10:00', cierra: '21:00' },
   transporte: 'Metro Arturo Soria y Pinar del Rey · Autobuses 9, 53, 70, 72, 73',
-  mapa: 'https://goo.gl/maps/QcyUs7kJo9o',
+  mapa: 'https://www.google.com/maps/search/?api=1&query=FisioDual%2C%20C%2F%20Antonio%20Cavero%2095%2C%2028043%20Madrid',
   redes: [
     { nombre: 'Facebook', url: 'https://www.facebook.com/fisiodual/' },
     { nombre: 'Instagram', url: 'https://www.instagram.com/clinica_fisiodual/' },

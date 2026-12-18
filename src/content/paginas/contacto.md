@@ -14,9 +14,9 @@ La forma más rápida de pedir cita es escribirnos por WhatsApp. También puedes
 - Teléfono: [91 022 69 51](tel:+34910226951)
 - Metro: Arturo Soria y Pinar del Rey
 - Autobuses: 9, 53, 70, 72 y 73
-- [Cómo llegar en Google Maps](https://goo.gl/maps/QcyUs7kJo9o)
+- [Cómo llegar en Google Maps](https://www.google.com/maps/search/?api=1&query=FisioDual%2C%20C%2F%20Antonio%20Cavero%2095%2C%2028043%20Madrid)
 
-<a href="https://goo.gl/maps/QcyUs7kJo9o"><img src="/wp-content/uploads/2017/01/donde_estamos.jpg" alt="Situación de FisioDual en la calle Antonio Cavero, 95 (Madrid), junto a Arturo Soria" width="508" height="320" loading="lazy" decoding="async" /></a>
+<a href="https://www.google.com/maps/search/?api=1&query=FisioDual%2C%20C%2F%20Antonio%20Cavero%2095%2C%2028043%20Madrid"><img src="/wp-content/uploads/2017/01/donde_estamos.jpg" alt="Situación de FisioDual en la calle Antonio Cavero, 95 (Madrid), junto a Arturo Soria" width="508" height="320" loading="lazy" decoding="async" /></a>
 
 ## ¿Cuándo puedes visitarnos?
 
